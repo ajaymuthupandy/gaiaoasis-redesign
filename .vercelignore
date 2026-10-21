@@ -1,0 +1,10 @@
+# Only the built site is deployed: *.html at the root + assets/
+_source/
+src/
+build.mjs
+README.md
+dogfood-output/
+node_modules/
+*.log
+.DS_Store
+audit/

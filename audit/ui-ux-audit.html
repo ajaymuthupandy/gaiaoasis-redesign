@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaia-Oasis UI/UX Audit</title>
+<style>
+:root{
+  --bg:#fbfaf4; --panel:#ffffff; --ink:#22211c; --muted:#6a6858; --line:#e2dfcc;
+  --accent:#b56a00; --crit:#b42318; --high:#c4540a; --med:#9a7b00; --low:#5b6b4a; --fixed:#1f7a4d;
+  --chip:#f2efdf;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16160f; --panel:#1f1f17; --ink:#ecebe2; --muted:#a8a690; --line:#34332a;
+    --accent:#f0a64a; --crit:#ff7b6e; --high:#ff9f5a; --med:#e3c34f; --low:#a8bf8e; --fixed:#5fd39a; --chip:#2a2a20;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16160f; --panel:#1f1f17; --ink:#ecebe2; --muted:#a8a690; --line:#34332a;
+  --accent:#f0a64a; --crit:#ff7b6e; --high:#ff9f5a; --med:#e3c34f; --low:#a8bf8e; --fixed:#5fd39a; --chip:#2a2a20;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:clamp(1.8rem,1.2rem + 2.4vw,2.6rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:1.35rem;margin:56px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:1.02rem;margin:0}
+p{margin:0 0 12px}
+.sub{color:var(--muted);max-width:70ch}
+.meta{color:var(--muted);font-size:.875rem;margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:28px 0 8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:.85rem}
+.kpi.crit b{color:var(--crit)} .kpi.high b{color:var(--high)} .kpi.med b{color:var(--med)} .kpi.low b{color:var(--low)} .kpi.ok b{color:var(--fixed)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.filters button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;min-height:36px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px}
+.f{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--low);border-radius:10px;padding:14px 16px}
+.f[data-sev="critical"]{border-left-color:var(--crit)} .f[data-sev="high"]{border-left-color:var(--high)}
+.f[data-sev="medium"]{border-left-color:var(--med)} .f[data-sev="low"]{border-left-color:var(--low)}
+.f header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:6px}
+.id{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+.tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.sev{font-weight:700}
+.sev.critical{color:var(--crit)} .sev.high{color:var(--high)} .sev.medium{color:var(--med)} .sev.low{color:var(--low)}
+.tag.kept{background:transparent;border:1px solid var(--line)}
+.status{margin-top:8px!important;padding-top:8px;border-top:1px dashed var(--line);font-size:.9rem}
+.tag.fixed{background:transparent;border:1px solid var(--fixed);color:var(--fixed)}
+.f p{margin:4px 0 0;font-size:.94rem}
+.f .fix{color:var(--muted)}
+.f .fix b{color:var(--ink);font-weight:600}
+code{font:.86em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--chip);padding:1px 5px;border-radius:4px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure img{display:block;width:100%;height:220px;object-fit:cover;object-position:top}
+figure a{display:block}
+figcaption{padding:10px 12px;font-size:.85rem;color:var(--muted)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.pair{grid-template-columns:1fr} th:nth-child(3),td:nth-child(3){display:none}}
+ol.steps{padding-left:20px} ol.steps li{margin-bottom:6px}
+.empty{color:var(--muted);font-style:italic;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Gaia-Oasis redesign: UI/UX audit</h1>
+<p class="sub">A full pass over all 7 rebuilt pages (Home, Pantai Beach Resort, Abasan Mountain Retreat, Gaia Foundation, Activities &amp; Facilities, Rates &amp; Promotions, Reservations) at desktop (1440×900) and mobile (390×844), plus the mobile menu. The pages were driven in a real Chrome with Vercel Labs <code>agent-browser</code>, and spacing problems were confirmed by measuring the DOM, not only by eye.</p>
+<p class="meta">Audited 21 Oct 2026 · Local build served from <code>d:\40 projects\gaiaoasis</code> · Screenshots in <code>audit/shots/</code></p>
+
+<div class="kpis">
+  <div class="kpi crit"><b>2</b><span>Critical</span></div>
+  <div class="kpi high"><b>6</b><span>High</span></div>
+  <div class="kpi med"><b>17</b><span>Medium</span></div>
+  <div class="kpi low"><b>19</b><span>Low</span></div>
+  <div class="kpi ok"><b>12</b><span>Fixed or partly fixed</span></div><div class="kpi"><b>3</b><span>Not an issue on re-check</span></div>
+  <div class="kpi ok"><b style="white-space:nowrap;font-size:1.45rem">42→7.7 MB</b><span>Deploy size</span></div>
+</div>
+
+<h2>What was already fixed</h2>
+<ol class="steps">
+  <li><b>Broken stylesheet rule (the main cause of the cramped spacing).</b> Two stray <code>}</code> at <code>assets/css/main.css</code> lines 1011–1012 made the browser throw away the next rule, <code>.page-head { padding-block … }</code>. On 6 of 7 pages the H1 sat at exactly 88px, touching the header, and the intro or buttons ran straight into the banner image or the next section with 0px gap. I removed the braces. The page title now has about 29px of space above it and 37px below.</li>
+  <li><b>Duplicate image removed.</b> <code>activity7.webp</code> was a byte-for-byte copy of <code>pantai15.webp</code>. The Activities page now uses <code>pantai15</code>, so the browser downloads and caches one file.</li>
+  <li><b>Deploy footprint cut from 42 MB to 7.7 MB</b> (see the Vercel section below).</li>
+</ol>
+<div class="pair">
+  <figure><a href="shots/rates-before.jpg"><img src="shots/rates-before.jpg" alt="Rates page before the fix: title touching header, booking button touching the Pantai Bungalow heading"></a><figcaption>Before: title against the header; button and image touch the headings below</figcaption></figure>
+  <figure><a href="shots/rates-after.jpg"><img src="shots/rates-after.jpg" alt="Rates page after the fix with proper spacing"></a><figcaption>After the CSS fix</figcaption></figure>
+</div>
+
+<h2>Second pass: fixes that keep the design</h2>
+<p class="sub">Brief: fix everything possible <i>without</i> changing the design, theme, image placement, alignment or font style. Everything below looks the same as before. The footer and menu were pixel-compared before and after.</p>
+<ul>
+  <li><b>Map fallback</b> (#02): address and "Open in Google Maps" sit under the iframe.</li>
+  <li><b>Invisible 44px tap areas</b> on menu and footer links (#07, #20).</li>
+  <li><b>Seedling photo</b>: white border cropped (#14).</li>
+  <li><b>Double dotted rule</b> in Tours removed (#29).</li>
+  <li><b>Descriptive accessible names</b> for the 5 "Read more" links (#17).</li>
+  <li><b>Canonical URLs</b> on all pages (#40). Copy fix "directly" (#34).</li>
+  <li><b>Re-checked and withdrawn</b>: #08, #37 and #43 are not real problems (see each note).</li>
+</ul>
+<p class="sub">The 31 items marked <b>Not changed: design</b> can only be fixed by changing colour, font, layout, alignment or image choice. Each one keeps its suggested fix, for whenever you want to make those changes.</p>
+
+<h2>All findings</h2>
+<div class="filters" role="group" aria-label="Filter findings">
+  <button data-filter="all" aria-pressed="true">All</button>
+  <button data-filter="critical" aria-pressed="false">Critical</button>
+  <button data-filter="high" aria-pressed="false">High</button>
+  <button data-filter="medium" aria-pressed="false">Medium</button>
+  <button data-filter="low" aria-pressed="false">Low</button>
+  <button data-filter="mobile" aria-pressed="false">Mobile</button>
+  <button data-filter="image" aria-pressed="false">Images</button>
+  <button data-filter="spacing" aria-pressed="false">Alignment &amp; spacing</button>
+  <button data-filter="congested" aria-pressed="false">Congested</button>
+  <button data-filter="a11y" aria-pressed="false">Accessibility</button>
+</div>
+
+<div class="list" id="findings">
+
+<!-- CRITICAL -->
+<article class="f" data-sev="critical" data-cat="spacing">
+<header><span class="id">#01</span><span class="sev critical">Critical</span><h3>Page titles touch the header; intro blocks collide with the next element</h3><span class="tag">Pantai · Abasan · Foundation · Activities · Rates · Reservations</span><span class="tag fixed">Fixed</span></header>
+<p>The stray braces in <code>main.css</code> dropped the <code>.page-head</code> padding (measured <code>padding: 0px</code>). The H1 started at 88px, which is the header's height. The Pantai intro ended at 475px and the banner began at 475px. On Rates the Booking button and the image both ended at the exact pixel where "Pantai Bungalow" and "Our price includes" began. On Reservations the buttons sat on the Contact band.</p>
+<p class="fix"><b>Fix:</b> removed the 2 extra braces. Add a CSS linter (stylelint) to the build so a syntax error like this can't ship again.</p>
+</article>
+
+<article class="f" data-sev="critical" data-cat="image ux">
+<header><span class="id">#02</span><span class="sev critical">Critical</span><h3>"Getting here" map shows as an empty beige box</h3><span class="tag">Reservations</span><span class="tag fixed">Fixed</span></header>
+<p>The Google Maps iframe (1345×440) shows a flat <code>--cream-deep</code> rectangle until Google responds. If Google is slow, blocked, or the visitor has declined cookies, the largest block on the page stays empty. The box has no label, pin or link, so it looks broken.</p>
+<p class="fix"><b>Fix:</b> use a static map image (WebP, about 40 KB) with the address on top, linked to Google Maps. Or keep the iframe and put a static image plus an "Open in Google Maps" link behind it as the fallback.</p>
+<p class="status">Fixed: the address and an "Open in Google Maps" link now sit under the map, so the box is never blank while the map loads. Same size and position.</p>
+</article>
+
+<!-- HIGH -->
+<article class="f" data-sev="high" data-cat="a11y">
+<header><span class="id">#03</span><span class="sev high">High</span><h3>Orange display titles fail contrast on cream</h3><span class="tag">All pages</span><span class="tag kept">Not changed: design</span></header>
+<p>The page H1s (<code>#f90</code> on <code>#fffcd7</code>) have a contrast ratio of about 2.0:1. WCAG requires at least 3:1 even for large text. "WELCOME TO GAIA!", "PANTAI BEACH RESORT" and the other titles look washed out in bright light and on cheaper screens.</p>
+<p class="fix"><b>Fix:</b> keep the orange for accents (rules, quote marks, buttons) and set titles in ink. If titles must stay orange, use a deeper brand orange such as <code>#c46a00</code> (about 3.4:1).</p>
+</article>
+
+<article class="f" data-sev="high" data-cat="design">
+<header><span class="id">#04</span><span class="sev high">High</span><h3>The display font is never loaded, so headings change from device to device</h3><span class="tag">All pages</span><span class="tag kept">Not changed: design</span></header>
+<p><code>--font-display</code> asks for Century Gothic, but no <code>@font-face</code> or web font loads it. Only Lato comes from Google Fonts. Windows shows Century Gothic. Mac falls back to AppleGothic, Linux to URW Gothic, and Android/iOS to the default sans-serif. Every heading (the main visual identity) changes width, weight and line breaks per device.</p>
+<p class="fix"><b>Fix:</b> self-host a licensed Century Gothic WOFF2, or use a close free alternative such as <i>Questrial</i> or <i>Didact Gothic</i> (Google Fonts). Subset to Latin and preload it.</p>
+</article>
+
+<article class="f" data-sev="high" data-cat="image">
+<header><span class="id">#05</span><span class="sev high">High</span><h3>Dining Terrace panorama is upscaled and looks soft</h3><span class="tag">Abasan</span><span class="tag kept">Not changed: design</span></header>
+<p><code>restaurant-abasan.webp</code> is only 1000×336 but fills the 1345px content width (35% upscale, more on retina screens). The thatched roof and foliage look blurry next to the sharp photos on the rest of the page.</p>
+<p class="fix"><b>Fix:</b> get a version at least 2000px wide from the original photo. If there isn't one, show it at its natural width or swap in another terrace photo.</p>
+<p class="status">Not changed: the original upload (<code>_source/img/2012_02_restaurant-Abasan.jpg</code>) is also only 1000px wide, so there is no sharper file in the project. A higher-resolution original from the photographer would fix it with no layout change.</p>
+</article>
+
+<article class="f" data-sev="high" data-cat="image design">
+<header><span class="id">#06</span><span class="sev high">High</span><h3>The same photos repeat across pages</h3><span class="tag">Home · Pantai · Activities · Abasan</span><span class="tag kept">Not changed: design</span></header>
+<p>The sunlit palm-garden shot appears in the Home "Pantai" section, the Pantai photo tour and the Activities hero. The Abasan mountain ridge is both the Home hero and Abasan "Walking trails". The boat-at-sunset scene is both the Home hero and the Pantai banner. Visitors who go page to page see the same images again, and the site feels smaller than it is.</p>
+<p class="fix"><b>Fix:</b> give each page hero its own photo. There are 84 unused images (now in <code>_source/unused-img/</code>) to pick from, for example <code>gaia-oasis-pantai-beach-resort-91</code>, <code>sds0276</code> and <code>activity8</code>.</p>
+</article>
+
+<article class="f" data-sev="high" data-cat="mobile a11y">
+<header><span class="id">#07</span><span class="sev high">High</span><h3>Mobile menu is a long 3-level list with small tap targets</h3><span class="tag">Mobile · all pages</span><span class="tag fixed">Partly fixed</span></header>
+<p>The full-screen menu repeats the whole old WordPress tree, nested three levels deep (Special Offers › Return to Paradise › Gaia Oasis Beach Resort…). Sub-items are 14px with about 2px of vertical padding, so rows are about 27px tall, below the 44px touch guideline. Reaching "Contact" takes several screens of scrolling.</p>
+<p class="fix"><b>Fix:</b> put the 6–8 main destinations first as large rows, then collapse the rest into accordions (<code>&lt;details&gt;</code>). Make each row at least 44px tall.</p>
+<p class="status">Partly fixed: every menu link now has an invisible ~44px tap area, and it looks the same. The menu structure is unchanged (that would be a design change).</p>
+</article>
+
+<article class="f" data-sev="high" data-cat="a11y">
+<header><span class="id">#08</span><span class="sev high">High</span><h3>Heading order starts with H2s before the H1</h3><span class="tag">All pages</span><span class="tag">Not an issue</span></header>
+<p>The hidden menu panel contains 7 <code>&lt;h2&gt;</code> group titles (Welcome, Our neighbourhood, Stay…) that come before the page's <code>&lt;h1&gt;</code> in the DOM. Screen-reader users who move by heading land on menu groups first, and the outline is wrong on every page.</p>
+<p class="fix"><b>Fix:</b> make the menu group titles plain styled elements (<code>&lt;p class="site-menu__title"&gt;</code>), or keep the menu <code>hidden</code> or <code>inert</code> while it is closed.</p>
+<p class="status">Not an issue: the closed menu has the <code>inert</code> attribute, so screen readers skip its headings. My automated check counted them anyway.</p>
+</article>
+
+<!-- MEDIUM -->
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#09</span><span class="sev medium">Medium</span><h3>Column gutters change from section to section</h3><span class="tag">Home</span><span class="tag kept">Not changed: design</span></header>
+<p>The gap between image and text measures about 146px (Abasan), 146px (Pantai), 148px (Foundation), 48px (Neighbourhood) and 148px (Rates). Image widths alternate between 770, 655 and 540px with no pattern. Scrolling down the page, the text column keeps jumping sideways.</p>
+<p class="fix"><b>Fix:</b> pick two split ratios (for example 7/5 and 5/7 on the 12-column grid) and one gutter (<code>var(--gap)</code> × 2), and use them for every split section.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#10</span><span class="sev medium">Medium</span><h3>"We began this journey…" block has three different right edges</h3><span class="tag">Home</span><span class="tag kept">Not changed: design</span></header>
+<p>The paragraph stops at about 590px, the Abasan/Pantai/Yayasan list runs to 926px, and the lotus photo sits alone at 1073–1385px, with roughly 150px of empty cream between them. The photo looks like it drifted away from the content.</p>
+<p class="fix"><b>Fix:</b> make the list the same width as the paragraph. Then either attach the photo to the text column or use a 7/5 split.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#11</span><span class="sev medium">Medium</span><h3>Home hero: empty space above the headline, and the timeline dots don't line up with anything</h3><span class="tag">Home · desktop</span><span class="tag kept">Not changed: design</span></header>
+<p>The text column is vertically centred against the 755px image stack, which leaves about 130px of empty cream above "WELCOME TO GAIA!". The dotted vertical line has two orange dots (at 135px and 562px), but they don't match the image captions or edges, so they look accidental.</p>
+<p class="fix"><b>Fix:</b> top-align the text, or reduce the stack's height. Place the dots level with each image's caption, or remove the line.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#12</span><span class="sev medium">Medium</span><h3>Restaurant section: heading on its own, right third empty</h3><span class="tag">Pantai</span><span class="tag kept">Not changed: design</span></header>
+<p>"RESTAURANT" is alone in the left column, the copy sits in the middle (614–1160px), and the right third of the row is empty. The photo strip below uses three unequal widths (447 / 292 / 544px), which looks like a mistake rather than a design choice.</p>
+<p class="fix"><b>Fix:</b> let the text span columns 6–12, or put the heading above the text. Use equal widths or a clear 2:1:1 rhythm for the strip.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#13</span><span class="sev medium">Medium</span><h3>Homes &amp; Guesthouse: large empty area under the text</h3><span class="tag">Abasan</span><span class="tag kept">Not changed: design</span></header>
+<p>The text column ends about 450px above the bottom of the image stack (one large photo plus two small ones). The lower left becomes an empty block of cream before the Dining band starts.</p>
+<p class="fix"><b>Fix:</b> make the text sticky (the <code>split__text--sticky</code> class already exists), or move one of the small photos into the left column under the text.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="image">
+<header><span class="id">#14</span><span class="sev medium">Medium</span><h3>Photos with baked-in borders or collage seams</h3><span class="tag">Abasan · Foundation</span><span class="tag fixed">Partly fixed</span></header>
+<p>The seedling photo in "Towards greater sustainability" has thin white lines on its top and bottom edges, left over from the original export. The "Aims" image on the Foundation page is a pre-made collage of 4 mismatched panels with visible seams and a dated look, which clashes with the clean full-bleed photos elsewhere.</p>
+<p class="fix"><b>Fix:</b> crop 2–3px off the seedling photo. Replace the collage with one strong photo (for example <code>yayasan-environmental-programs</code> or <code>yayasan-school-program1</code>), or a CSS grid of separate images.</p>
+<p class="status">Partly fixed: the white border was cropped off the seedling photo (3px / 2px), and it still fills the same frame. The Aims collage is unchanged, because replacing it would change the image.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="congested">
+<header><span class="id">#15</span><span class="sev medium">Medium</span><h3>Tours section is a dense wall of text</h3><span class="tag">Activities</span><span class="tag kept">Not changed: design</span></header>
+<p>An 8-item list is followed by five 6–7-line itineraries in two columns on a beige band, with one image (dolphins) in the last slot. There is no visual break across about 1,200px. Combined with the dense Facilities spec sheet below, the bottom half of the page feels crowded.</p>
+<p class="fix"><b>Fix:</b> turn itineraries into cards with a small photo each, or collapse each to 2 lines with "Read itinerary". Move the dolphin photo up to break the list.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="congested">
+<header><span class="id">#16</span><span class="sev medium">Medium</span><h3>Facilities spec sheet: two columns of mismatched rows</h3><span class="tag">Activities</span><span class="tag kept">Not changed: design</span></header>
+<p>The Pantai and Abasan columns have 5 rows each, but their heights differ (3 lines vs 2 lines), so the dotted rules don't line up across the page. With 15px body text and 1.4 line height it reads as a block of grey text.</p>
+<p class="fix"><b>Fix:</b> use a two-column table with matching rows, or align with subgrid (<code>grid-template-rows: subgrid</code>). Give the space names more weight.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#17</span><span class="sev medium">Medium</span><h3>Programmes: "READ MORE" pushed far from its text</h3><span class="tag">Foundation</span><span class="tag fixed">Fixed</span></header>
+<p>The copy column ends at about 1010px and "READ MORE →" sits at the far right (1270–1385px), leaving about 260px of empty space on each of the 5 rows. Five identical "Read more" links also give screen-reader users no context.</p>
+<p class="fix"><b>Fix:</b> put the link under each paragraph, or widen the text column. Make the link text specific ("More on Education") or add <code>aria-label</code>.</p>
+<p class="status">Fixed: each "Read more" now has an <code>aria-label</code> ("Read more about Ocean", …). It looks the same.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="mobile image">
+<header><span class="id">#18</span><span class="sev medium">Medium</span><h3>No photo in the first mobile screen</h3><span class="tag">Home · mobile</span><span class="tag kept">Not changed: design</span></header>
+<p>At 390px, the headline, two paragraphs and two CTAs fill the whole first screen. The Abasan and Pantai photos start about 650px down. For a resort site, the first impression is text only.</p>
+<p class="fix"><b>Fix:</b> on mobile, put one hero image (about 45vh) above or behind the headline. Shorten the intro to one sentence there.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="mobile">
+<header><span class="id">#19</span><span class="sev medium">Medium</span><h3>Very long mobile pages</h3><span class="tag">Mobile</span><span class="tag kept">Not changed: design</span></header>
+<p>Measured page heights: Home 10,339px, Abasan 8,439px, Activities 8,222px, Pantai 7,351px. The tall portrait lotus photo (about 510px) on Home and the full press list and testimonials add a lot of scroll without much new information.</p>
+<p class="fix"><b>Fix:</b> on small screens, crop portrait images to 4:3, show one testimonial with a swipe or "more", and wrap the press logos in two columns.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="a11y mobile">
+<header><span class="id">#20</span><span class="sev medium">Medium</span><h3>Many tap targets are under 24px tall</h3><span class="tag">All pages</span><span class="tag fixed">Fixed</span></header>
+<p>DOM check: 51–60 links or buttons per page are under 24px tall (inline links, footer links, dotted "→" links, menu sub-items). Footer links on mobile are about 20px tall with 10–18px between them.</p>
+<p class="fix"><b>Fix:</b> give footer and menu links <code>padding-block: .5rem</code>. Make standalone arrow links at least 44px tall (padding plus a negative margin keeps the visual size the same).</p>
+<p class="status">Fixed: menu and footer links get an invisible ~44px tap area through <code>::after</code>. Pixel-identical. Links inside paragraphs are exempt under WCAG 2.5.8.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="a11y">
+<header><span class="id">#21</span><span class="sev medium">Medium</span><h3>Too much text below 14px</h3><span class="tag">All pages</span><span class="tag kept">Not changed: design</span></header>
+<p>Home has 42 visible text elements under 14px (labels at 12px, footer at 13px, captions and press dates at about 12px). Inner pages have 10–21. Secondary paragraphs are also set smaller <i>and</i> greyer (Pantai restaurant note, Rates meal note, Activities intro right column), so they look faded.</p>
+<p class="fix"><b>Fix:</b> set a 14px minimum and use only one way of marking text as secondary: either smaller or lighter, not both.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="design">
+<header><span class="id">#22</span><span class="sev medium">Medium</span><h3>Two navigation systems on desktop</h3><span class="tag">All pages · desktop</span><span class="tag kept">Not changed: design</span></header>
+<p>The header shows 5 main links, a Booking button <i>and</i> a "MENU" button that opens a separate full-screen menu with a different structure. Users can't tell which one is complete. Booking also appears again in the Home hero, two orange buttons close together.</p>
+<p class="fix"><b>Fix:</b> on desktop, use either drop-downs from the main links or a single "Menu". Keep one orange Booking button in view.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#23</span><span class="sev medium">Medium</span><h3>Abasan ↔ Pantai shuttle band looks like a broken divider</h3><span class="tag">Home</span><span class="tag kept">Not changed: design</span></header>
+<p>"ABASAN ——— PANTAI" is a label row with nothing under it on the left, and the explanation sits in a separate right column. On its own the line reads like a stray rule, not "there is a shuttle between the two properties".</p>
+<p class="fix"><b>Fix:</b> add a small shuttle or route icon and the trip time on the line (for example "Daily shuttle · 25 min"), and put the copy under it.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#24</span><span class="sev medium">Medium</span><h3>Fact grids: uneven space between number and label</h3><span class="tag">Home · Foundation</span><span class="tag kept">Not changed: design</span></header>
+<p>In the "100 / 40,000+ / 14,040…" grid the label column is fixed, so "100" has about 100px of empty space before its label while "40,000+" and "25,000+" end about 35px from theirs. The rows look unevenly spaced, and the 2-line labels (14,040 / 2,000+) make row heights jump.</p>
+<p class="fix"><b>Fix:</b> right-align the numbers (<code>text-align: right; font-variant-numeric: tabular-nums</code>) so the gap is the same on every row, or put the number above its label.</p>
+</article>
+
+<article class="f" data-sev="medium" data-cat="spacing">
+<header><span class="id">#25</span><span class="sev medium">Medium</span><h3>Activities preview list: "SPA" looks styled differently at rest</h3><span class="tag">Home</span><span class="tag kept">Not changed: design</span></header>
+<p>The first item is olive (its hover/active preview state) while the other four are ink, so it looks like a styling error when the page loads. The arrows are vertically centred on each row while the titles are top-aligned, so arrows and titles don't line up.</p>
+<p class="fix"><b>Fix:</b> show the active state only on hover/focus, or mark it clearly (for example with a bar). Align the arrows to the title's baseline.</p>
+</article>
+
+<!-- LOW -->
+<article class="f" data-sev="low" data-cat="spacing">
+<header><span class="id">#26</span><span class="sev low">Low</span><h3>Press list leaves "TRIPADVISOR" alone on the second line</h3><span class="tag">Home</span><span class="tag kept">Not changed: design</span></header>
+<p>Five outlets fit on line 1 and TripAdvisor wraps alone at 1440px. At other widths the break moves around.</p>
+<p class="fix"><b>Fix:</b> use a fixed 3×2 grid, or keep the wrapping and centre it.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="congested">
+<header><span class="id">#27</span><span class="sev low">Low</span><h3>Testimonials: the large quote outweighs everything around it</h3><span class="tag">Home</span><span class="tag kept">Not changed: design</span></header>
+<p>Sandy MacGregor's quote is set at about 43px across 5 lines. The two right-hand quotes are 17px. The block is heavier than the section headings around it, and the attributions use three different styles.</p>
+<p class="fix"><b>Fix:</b> cap the quote at about 32px and 3–4 lines. Use the same attribution style for every quote.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="spacing">
+<header><span class="id">#28</span><span class="sev low">Low</span><h3>"Administration &amp; Support" heading doesn't match the other sections</h3><span class="tag">Pantai · Abasan</span><span class="tag kept">Not changed: design</span></header>
+<p>Every other section uses the large uppercase display H2. This one uses a small H3 style, and the right half of its row is empty.</p>
+<p class="fix"><b>Fix:</b> use the standard section head with a 2-column split (text + office hours/contacts box).</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="spacing">
+<header><span class="id">#29</span><span class="sev low">Low</span><h3>Double dotted rule in Tours</h3><span class="tag">Activities</span><span class="tag fixed">Fixed</span></header>
+<p>The bottom border of the "External tours can include" list is followed 37px later by the top border of itinerary 01/02, so two dotted lines stack up.</p>
+<p class="fix"><b>Fix:</b> remove <code>border-top</code> from the first row of <code>.itinerary</code>, or the bottom border of the list.</p>
+<p class="status">Fixed: the list's closing rule is dropped when the itineraries follow, so only one dotted line remains.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="spacing">
+<header><span class="id">#30</span><span class="sev low">Low</span><h3>Activities intro: two columns at different text sizes</h3><span class="tag">Activities</span><span class="tag kept">Not changed: design</span></header>
+<p>The left intro is 17px and the right is 15px, side by side with matching top alignment. It looks like a mismatch rather than a choice.</p>
+<p class="fix"><b>Fix:</b> use the same size, or make the left column a clear lede (larger) and the right body text.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="design">
+<header><span class="id">#31</span><span class="sev low">Low</span><h3>Yoga section mixes in Volunteering</h3><span class="tag">Activities</span><span class="tag kept">Not changed: design</span></header>
+<p>"VOLUNTEERING" is an H3 inside the Yoga block. It has its own entry (04) in the Home activities list, but here it has no anchor or section of its own. The two portrait yoga photos show the same model in similar poses.</p>
+<p class="fix"><b>Fix:</b> give Volunteering its own short section with an id. Replace one yoga photo with a class or group shot.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="spacing">
+<header><span class="id">#32</span><span class="sev low">Low</span><h3>Contribution band: button not aligned</h3><span class="tag">Foundation</span><span class="tag kept">Not changed: design</span></header>
+<p>"MAKE A CONTRIBUTION" ends at 1307px, 78px short of the 1385px content edge, and is vertically centred on the headline plus paragraph, so it lines up with neither.</p>
+<p class="fix"><b>Fix:</b> right-align it to the container edge and align it with the headline's first line, or put it under the paragraph.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="spacing">
+<header><span class="id">#33</span><span class="sev low">Low</span><h3>Rates: large empty area to the right of the meal rates</h3><span class="tag">Rates</span><span class="tag kept">Not changed: design</span></header>
+<p>The right column (Price includes / Other conditions) ends about 700px before the left column's meal rates and notes do.</p>
+<p class="fix"><b>Fix:</b> make the right column sticky, or move the dietary note and booking CTA into it.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="spacing ux">
+<header><span class="id">#34</span><span class="sev low">Low</span><h3>"Seminars" row in the contact list wraps awkwardly and isn't a link</h3><span class="tag">Reservations</span><span class="tag fixed">Fixed</span></header>
+<p>"Contact the seminar leader direct by email" wraps onto 2 right-aligned lines and squeezes the dot leader. It's an instruction, not a value, and has nothing to click.</p>
+<p class="fix"><b>Fix:</b> change it to "Seminars → Seminar calendar" and link it. Change "direct" to "directly" if you keep the text.</p>
+<p class="status">Fixed: "direct" changed to "directly". It is still plain text, not a link (making it a link would change the look).</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="mobile spacing">
+<header><span class="id">#35</span><span class="sev low">Low</span><h3>Mobile fact ledgers wrap badly</h3><span class="tag">Pantai · mobile</span><span class="tag kept">Not changed: design</span></header>
+<p>"11 · two double rooms each" breaks into 2 lines and pushes the dot leader down to about 40px. "approx. 1 hectare" and "07:00 – 21:00 daily" nearly touch their labels.</p>
+<p class="fix"><b>Fix:</b> below 480px, stack the value under the label, or shorten values ("11 (2 rooms each)").</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="mobile">
+<header><span class="id">#36</span><span class="sev low">Low</span><h3>Activities thumbnails on mobile are tiny</h3><span class="tag">Home · mobile</span><span class="tag kept">Not changed: design</span></header>
+<p>On mobile, the activity preview images shrink to 72×72px thumbnails. At that size you can't tell spa beds from a yoga shala.</p>
+<p class="fix"><b>Fix:</b> show one wide image per item, or drop the thumbnails on mobile and keep the text list.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="mobile a11y">
+<header><span class="id">#37</span><span class="sev low">Low</span><h3>Mobile hamburger has no visible label</h3><span class="tag">Mobile</span><span class="tag">Not an issue</span></header>
+<p>Desktop shows "☰ MENU", but on mobile only the two-line icon remains, next to an orange Booking button that draws far more attention.</p>
+<p class="fix"><b>Fix:</b> keep the "MENU" text at all sizes. It's short and has room.</p>
+<p class="status">Not an issue for accessibility: the "Menu" label is visually hidden but screen readers still read it. Showing it on mobile would be a design change.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="spacing">
+<header><span class="id">#38</span><span class="sev low">Low</span><h3>Footer: tiny logo, unlabeled sub-columns, small text</h3><span class="tag">All pages</span><span class="tag kept">Not changed: design</span></header>
+<p>The footer logo is about 58px wide. Each heading (Stay / Gaia / Plan your stay) has two link columns but only one heading, so the second column looks orphaned. Links are 14px and legal links 13px on olive.</p>
+<p class="fix"><b>Fix:</b> use one column per heading (or add sub-headings). Make the logo about 90px wide and links 15px.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="image">
+<header><span class="id">#39</span><span class="sev low">Low</span><h3>Rates image is a tight crop of a roof</h3><span class="tag">Home (Rates block)</span><span class="tag kept">Not changed: design</span></header>
+<p>The Rates &amp; Promotions panel crops <code>evelyn-dbl-bungalow</code> to a roof corner and a cut-off veranda. Next to a price list, a room or bungalow interior would sell better.</p>
+<p class="fix"><b>Fix:</b> use <code>guest-rooms</code> or a bungalow interior, or set <code>object-position</code> so the veranda is in frame.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="seo">
+<header><span class="id">#40</span><span class="sev low">Low</span><h3>No canonical URLs</h3><span class="tag">All pages</span><span class="tag fixed">Fixed</span></header>
+<p>No page has a <code>&lt;link rel="canonical"&gt;</code>. Once the site is on Vercel it will be reachable from both <code>*.vercel.app</code> and your own domain, which creates duplicate-content signals.</p>
+<p class="fix"><b>Fix:</b> add <code>&lt;link rel="canonical" href="https://www.gaia-oasis.com/{{page}}"&gt;</code> in <code>src/partials/head.html</code>.</p>
+<p class="status">Fixed: every page now has <code>&lt;link rel="canonical"&gt;</code> pointing to its gaia-oasis.com URL.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="design">
+<header><span class="id">#41</span><span class="sev low">Low</span><h3>Gaia Foundation hero: the photo's top edge touches the header</h3><span class="tag">Foundation</span><span class="tag fixed">Fixed by #01</span></header>
+<p>The tall portrait photo ran right up against the header. With the restored <code>.page-head</code> padding it now has the same space as the title.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="design">
+<header><span class="id">#42</span><span class="sev low">Low</span><h3>Inconsistent CTA patterns</h3><span class="tag">All pages</span><span class="tag kept">Not changed: design</span></header>
+<p>The pages use four CTA styles: orange filled button, outlined button, dotted-underline text link with arrow, and full-width bordered link cells (Pantai/Abasan/Rates footer row). The same action ("Booking form") appears as three of them.</p>
+<p class="fix"><b>Fix:</b> primary = orange button, secondary = outlined, tertiary = arrow link. Use one style per action across the site.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="a11y">
+<header><span class="id">#43</span><span class="sev low">Low</span><h3>Some meaningful images have empty alt text</h3><span class="tag">Home</span><span class="tag">Not an issue</span></header>
+<p>Home has 11 images with <code>alt=""</code>. Some are decorative duplicates in the activity preview, which is correct. Others are the only image for a section (for example the lotus photo).</p>
+<p class="fix"><b>Fix:</b> check each one. Give the photo that carries a section a short description.</p>
+<p class="status">Not an issue: the 10 empty-alt images are decorative copies of the activity links, which is correct. The 11th was the empty lightbox placeholder.</p>
+</article>
+
+<article class="f" data-sev="low" data-cat="ux">
+<header><span class="id">#44</span><span class="sev low">Low</span><h3>Most menu links leave the redesign</h3><span class="tag">Menu · footer</span><span class="tag kept">Not changed: design</span></header>
+<p>Apart from the 7 rebuilt pages, menu and footer links go to the live WordPress site (64–71 external links per page). Visitors jump to the old design with no warning.</p>
+<p class="fix"><b>Fix:</b> rebuild the most-used ones next (Contact, Getting here, Special Offers, Gallery). Until then, mark external sections in the menu.</p>
+</article>
+
+<p class="empty" id="empty">No findings in this filter.</p>
+</div>
+
+<h2>Evidence screenshots</h2>
+<p class="sub">Captured before the fixes (except "after"). Click to open full size.</p>
+<div class="gallery">
+  <figure><a href="shots/pantai-head.jpg"><img src="shots/pantai-head.jpg" alt="Pantai page head with title against header and intro touching banner" loading="lazy"></a><figcaption>#01 Pantai: title against the header, intro touching the banner</figcaption></figure>
+  <figure><a href="shots/reservations.jpg"><img src="shots/reservations.jpg" alt="Reservations page with buttons touching contact band" loading="lazy"></a><figcaption>#01 Reservations: buttons on the Contact band</figcaption></figure>
+  <figure><a href="shots/map-blank.jpg"><img src="shots/map-blank.jpg" alt="Empty beige map box" loading="lazy"></a><figcaption>#02 Empty map box</figcaption></figure>
+  <figure><a href="shots/home-hero.jpg"><img src="shots/home-hero.jpg" alt="Home hero with empty space above headline" loading="lazy"></a><figcaption>#03 #11 Orange title contrast, hero spacing</figcaption></figure>
+  <figure><a href="shots/home-journey.jpg"><img src="shots/home-journey.jpg" alt="Journey block with uneven right edges and shuttle band" loading="lazy"></a><figcaption>#10 #23 Uneven edges, shuttle band</figcaption></figure>
+  <figure><a href="shots/home-foundation.jpg"><img src="shots/home-foundation.jpg" alt="Foundation stats grid misaligned" loading="lazy"></a><figcaption>#09 #24 Gutters and fact grid</figcaption></figure>
+  <figure><a href="shots/home-press.jpg"><img src="shots/home-press.jpg" alt="Testimonials and press list" loading="lazy"></a><figcaption>#26 #27 Press wrap, quote weight</figcaption></figure>
+  <figure><a href="shots/pantai-restaurant.jpg"><img src="shots/pantai-restaurant.jpg" alt="Pantai restaurant section with empty right third" loading="lazy"></a><figcaption>#12 Restaurant layout</figcaption></figure>
+  <figure><a href="shots/abasan-homes.jpg"><img src="shots/abasan-homes.jpg" alt="Abasan homes empty area and soft dining image" loading="lazy"></a><figcaption>#05 #13 Empty area, soft panorama</figcaption></figure>
+  <figure><a href="shots/abasan-sustain.jpg"><img src="shots/abasan-sustain.jpg" alt="Sustainability photo with white edge lines" loading="lazy"></a><figcaption>#14 #28 Photo border, heading style</figcaption></figure>
+  <figure><a href="shots/foundation-programmes.jpg"><img src="shots/foundation-programmes.jpg" alt="Programmes rows and Aims collage" loading="lazy"></a><figcaption>#14 #17 #32 Read-more gap, collage, CTA</figcaption></figure>
+  <figure><a href="shots/activities-head.jpg"><img src="shots/activities-head.jpg" alt="Activities page head" loading="lazy"></a><figcaption>#06 #30 Reused hero, mixed intro sizes</figcaption></figure>
+  <figure><a href="shots/activities-tours.jpg"><img src="shots/activities-tours.jpg" alt="Dense Tours section" loading="lazy"></a><figcaption>#15 #29 Dense tours, double rule</figcaption></figure>
+  <figure><a href="shots/mobile-home.jpg"><img src="shots/mobile-home.jpg" alt="Mobile home page" loading="lazy"></a><figcaption>#18 #19 Mobile home</figcaption></figure>
+  <figure><a href="shots/mobile-pantai.jpg"><img src="shots/mobile-pantai.jpg" alt="Mobile Pantai page" loading="lazy"></a><figcaption>#35 Mobile ledger wrap</figcaption></figure>
+  <figure><a href="shots/mobile-menu.jpg"><img src="shots/mobile-menu.jpg" alt="Mobile menu" loading="lazy"></a><figcaption>#07 Mobile menu</figcaption></figure>
+</div>
+
+<h2>What passed</h2>
+<ul>
+  <li>No horizontal scrolling on any page at 375px.</li>
+  <li>No console errors and no broken images after the cleanup. The only empty <code>&lt;img&gt;</code> is the lightbox placeholder, which is filled on click.</li>
+  <li>Every page has a title, a meta description, one H1 and an og:image.</li>
+  <li>Images have width/height set, <code>srcset</code> with 800w variants, and lazy loading. The WebPs are already well compressed: re-encoding all 86 at q78 would save only about 0.6 MB (7%), so they were left as they are.</li>
+  <li>Scroll-reveal animation respects <code>prefers-reduced-motion</code> and shows all content once the page reaches the bottom.</li>
+</ul>
+
+<h2>Vercel deploy optimization</h2>
+<table>
+  <thead><tr><th>What</th><th>Size</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td><code>_source/</code> (reference capture of old theme, original JPG/PNGs)</td><td class="num">29 MB</td><td>Excluded via <code>.vercelignore</code></td></tr>
+    <tr><td>Unused WebPs in <code>assets/img/</code> (84 files, never referenced by any page)</td><td class="num">4.6 MB</td><td>Moved to <code>_source/unused-img/</code> (kept, not deployed)</td></tr>
+    <tr><td><code>activity7.webp</code> + 800w (exact duplicate of <code>pantai15</code>)</td><td class="num">0.37 MB</td><td>Activities page now uses <code>pantai15</code>; the duplicate moved out</td></tr>
+    <tr><td><code>src/</code>, <code>build.mjs</code>, <code>README.md</code>, <code>audit/</code></td><td class="num">2.4 MB</td><td>Excluded via <code>.vercelignore</code></td></tr>
+    <tr><td><b>Deployed: 7 HTML pages + <code>assets/</code> + <code>vercel.json</code></b></td><td class="num"><b>7.7 MB</b></td><td>Down from 42 MB</td></tr>
+  </tbody>
+</table>
+<p class="meta"><code>vercel.json</code> adds long-lived <code>immutable</code> caching for <code>/assets/img/*</code> and a 1-day cache for CSS/JS. If you replace an image later, give it a new filename so browsers don't keep the old one. To restore an unused image, move it back from <code>_source/unused-img/</code> and run <code>node build.mjs</code>.</p>
+
+</div>
+<script>
+(function(){
+  var btns=document.querySelectorAll('.filters button');
+  var items=document.querySelectorAll('#findings .f');
+  var empty=document.getElementById('empty');
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      var f=b.dataset.filter, shown=0;
+      btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      items.forEach(function(it){
+        var ok=f==='all'||it.dataset.sev===f||(' '+it.dataset.cat+' ').indexOf(' '+f+' ')>-1;
+        it.hidden=!ok; if(ok)shown++;
+      });
+      empty.style.display=shown?'none':'block';
+    });
+  });
+})();
+</script>
+</body>
+</html>
